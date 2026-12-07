@@ -155,7 +155,7 @@ def export_results(items: list[dict], out_dir: Path) -> tuple[Path, Path]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Mandarake 列表页本地抓取验证")
-    parser.add_argument("--limit", type=int, default=20, help="拉取条数，默认 20")
+    parser.add_argument("--limit", type=int, default=40, help="拉取条数，默认 40")
     parser.add_argument("--proxy", type=str, default=None, help="可选代理，如 http://127.0.0.1:7890")
     parser.add_argument("--save-html", action="store_true", help="强制保存原始 HTML 供调试")
     parser.add_argument(

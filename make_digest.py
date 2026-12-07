@@ -157,7 +157,7 @@ def build_text(rows: list[dict], stamp: str) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="生成 HTML 邮件正文")
-    parser.add_argument("--top", type=int, default=20, help="展示条数，默认 20")
+    parser.add_argument("--top", type=int, default=40, help="展示条数，默认 40")
     parser.add_argument("--proxy", type=str, default=None, help="可选代理")
     args = parser.parse_args()
 
