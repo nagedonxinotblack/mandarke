@@ -22,9 +22,9 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: 抓取商品列表
-        run: python verify_mandarake.py --limit 50
+        run: python verify_mandarake.py --limit 20
 
-      - name: 生成邮件正文
+      - name: 生成 HTML 邮件正文（下载并内嵌图片）
         run: python make_digest.py --top 20
 
       - name: 发送邮件

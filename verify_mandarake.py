@@ -101,6 +101,7 @@ def parse_items(html: str, limit: int = 50, price_mode: str = "tax_incl") -> lis
                 "title": title_el.get_text(" ", strip=True),
                 "price_jpy": price_jpy,
                 "image_url": image_url,
+                "detail_url": detail_url,
                 # 以下两项不进 CSV/JSON，仅用于去重与下载图片时命名
                 "_item_code": item_code,
                 "_rank": len(items) + 1,
@@ -134,10 +135,8 @@ def download_images(items: list[dict], out_dir: Path, proxy: str | None = None) 
 
 
 def export_results(items: list[dict], out_dir: Path) -> tuple[Path, Path]:
-    rows = [
-        {"title": x["title"], "price_jpy": x["price_jpy"], "image_url": x["image_url"]}
-        for x in items
-    ]
+    fields = ["title", "price_jpy", "image_url", "detail_url"]
+    rows = [{k: x[k] for k in fields} for x in items]
 
     json_path = out_dir / "mandarake_items.json"
     csv_path = out_dir / "mandarake_items.csv"
@@ -147,7 +146,7 @@ def export_results(items: list[dict], out_dir: Path) -> tuple[Path, Path]:
     if rows:
         # utf-8-sig 写入 BOM，Excel 打开日文不乱码
         with csv_path.open("w", newline="", encoding="utf-8-sig") as f:
-            writer = csv.DictWriter(f, fieldnames=["title", "price_jpy", "image_url"])
+            writer = csv.DictWriter(f, fieldnames=fields)
             writer.writeheader()
             writer.writerows(rows)
 
@@ -156,7 +155,7 @@ def export_results(items: list[dict], out_dir: Path) -> tuple[Path, Path]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Mandarake 列表页本地抓取验证")
-    parser.add_argument("--limit", type=int, default=50, help="拉取条数，默认 50")
+    parser.add_argument("--limit", type=int, default=20, help="拉取条数，默认 20")
     parser.add_argument("--proxy", type=str, default=None, help="可选代理，如 http://127.0.0.1:7890")
     parser.add_argument("--save-html", action="store_true", help="强制保存原始 HTML 供调试")
     parser.add_argument(
