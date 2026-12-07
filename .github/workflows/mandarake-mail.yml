@@ -1,0 +1,45 @@
+name: mandarake-mail
+
+on:
+  schedule:
+    # 每 3 小时一次（GitHub cron 用 UTC，间隔本身与时区无关）
+    - cron: "0 */3 * * *"
+  workflow_dispatch:  # 手动触发，方便测试
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 抓取商品列表
+        run: python verify_mandarake.py --limit 50
+
+      - name: 生成邮件正文
+        run: python make_digest.py --top 20
+
+      - name: 发送邮件
+        env:
+          MAIL_HOST: ${{ secrets.MAIL_HOST }}
+          MAIL_PORT: ${{ secrets.MAIL_PORT }}
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_PASS: ${{ secrets.MAIL_PASS }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+        run: python send_mail.py
+
+      - name: 抓取失败时留存页面
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-html
+          path: debug_response.html
+          if-no-files-found: ignore
