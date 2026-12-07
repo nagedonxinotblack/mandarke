@@ -2,8 +2,9 @@ name: mandarake-mail
 
 on:
   schedule:
-    # 每 3 小时一次（GitHub cron 用 UTC，间隔本身与时区无关）
-    - cron: "0 */3 * * *"
+    # GitHub cron 用 UTC，北京时间 = UTC+8
+    # 北京 11:00 / 14:00 / 17:00 / 20:00 / 22:00 → UTC 3 / 6 / 9 / 12 / 14
+    - cron: "0 3,6,9,12,14 * * *"
   workflow_dispatch:  # 手动触发，方便测试
 
 jobs:
